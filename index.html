@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sleepover Fart Party</title>
+  <style>
+    :root {
+      --bg: #120b1a;
+      --card: #2a1b3d;
+      --card-border: #3d2a55;
+      --accent: #ff6b9d;
+      --accent2: #c44dff;
+      --text: #f8eaff;
+      --muted: #b9a0d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at top, #2a1840 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      padding: 18px 16px 32px;
+      flex-direction: column;
+      align-items: center;
+    }
+    .screen.active { display: flex; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 6px;
+      background: linear-gradient(115deg, #ff6b9d, #c44dff, #7b5cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; text-align: center; }
+    .subtitle { color: var(--muted); text-align: center; margin-bottom: 20px; font-size: 0.95rem; }
+
+    .card {
+      background: linear-gradient(180deg, #2f2045 0%, var(--card) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #4a3568;
+      background: #1a1028;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,107,157,0.2);
+    }
+
+    .color-row, .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .color-swatch.selected {
+      border-color: #fff;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b9d, #c44dff);
+      color: white;
+      box-shadow: 0 6px 18px rgba(196,77,255,0.35);
+    }
+    .btn-secondary {
+      background: #3a2a55;
+      color: var(--text);
+      border: 1px solid #5a4578;
+    }
+
+    .diff-btn, .npc-btn {
+      flex: 1;
+      padding: 11px 6px;
+      border-radius: 11px;
+      border: 2px solid #4a3568;
+      background: #1a1028;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .diff-btn.selected, .npc-btn.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #4a2a60, #3d2a55);
+    }
+
+    /* ===== AVATAR (closer to Style B) ===== */
+    .avatar-preview {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 200px;
+      margin: 4px 0 16px;
+      background: radial-gradient(circle at 50% 85%, rgba(196,77,255,0.12), transparent 70%);
+      border-radius: 16px;
+    }
+
+    .avatar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s;
+    }
+
+    /* Head */
+    .avatar .head {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #111;
+      position: relative;
+      z-index: 5;
+      background: #f5c6a5;
+    }
+
+    /* Hair base */
+    .avatar .hair {
+      position: absolute;
+      z-index: 6;
+      background: #1a1a1a;
+      border: 3px solid #111;
+      box-sizing: border-box;
+    }
+
+    /* Hair styles */
+    .avatar.hair-long .hair {
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 48px;
+      border-radius: 50% 50% 18px 18px;
+    }
+    .avatar.hair-long .hair::before { /* side strands */
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: -4px;
+      width: 14px;
+      height: 28px;
+      background: inherit;
+      border: 3px solid #111;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    .avatar.hair-long .hair::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      right: -4px;
+      width: 14px;
+      height: 28px;
+      background: inherit;
+      border: 3px solid #111;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    .avatar.hair-bangs .hair {
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 38px;
+      border-radius: 50% 50% 10px 10px;
+    }
+    .avatar.hair-bangs .hair::after { /* bangs */
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 6px;
+      width: 38px;
+      height: 14px;
+      background: inherit;
+      border-bottom: 3px solid #111;
+      border-radius: 0 0 10px 10px;
+      box-sizing: border-box;
+    }
+
+    .avatar.hair-short .hair {
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 28px;
+      border-radius: 50% 50% 40% 40%;
+    }
+
+    .avatar.hair-pigtails .hair {
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 30px;
+      border-radius: 50% 50% 12px 12px;
+    }
+    .avatar.hair-pigtails .hair::before,
+    .avatar.hair-pigtails .hair::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      width: 16px;
+      height: 22px;
+      background: inherit;
+      border: 3px solid #111;
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+    .avatar.hair-pigtails .hair::before { left: -12px; }
+    .avatar.hair-pigtails .hair::after { right: -12px; }
+
+    /* Face */
+    .avatar .face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 6px;
+      z-index: 7;
+    }
+    .avatar .eyes {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 2px;
+    }
+    .avatar .eye {
+      width: 6px;
+      height: 7px;
+      background: #111;
+      border-radius: 50%;
+    }
+    .avatar .mouth {
+      width: 11px;
+      height: 6px;
+      border-radius: 0 0 8px 8px;
+      border-bottom: 2.5px solid #111;
+    }
+    .avatar.expr-smirk .mouth {
+      width: 12px;
+      border-radius: 0 0 2px 10px;
+      transform: rotate(-8deg);
+    }
+    .avatar.expr-open .mouth {
+      width: 9px;
+      height: 7px;
+      background: #111;
+      border-radius: 4px;
+      border: none;
+    }
+    .avatar.expr-neutral .mouth {
+      width: 10px;
+      height: 2px;
+      background: #111;
+      border: none;
+      border-radius: 1px;
+    }
+
+    /* Glasses */
+    .avatar .glasses {
+      display: none;
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 12px;
+      z-index: 8;
+      border: 2.5px solid #111;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.15);
+    }
+    .avatar.glasses-on .glasses { display: block; }
+    .avatar .glasses::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 4px;
+      height: 2px;
+      background: #111;
+      transform: translateX(-50%);
+    }
+
+    /* Body */
+    .avatar .body-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -3px;
+      position: relative;
+      z-index: 3;
+    }
+    .avatar .body {
+      width: 38px;
+      height: 52px;
+      border-radius: 10px 10px 6px 6px;
+      border: 3px solid #111;
+      position: relative;
+      background: #c44dff;
+    }
+
+    /* Arms */
+    .avatar .arm {
+      position: absolute;
+      top: 8px;
+      width: 11px;
+      height: 26px;
+      border-radius: 6px;
+      border: 3px solid #111;
+      background: #f5c6a5;
+      z-index: 2;
+    }
+    .avatar .arm.left { left: -10px; }
+    .avatar .arm.right { right: -10px; }
+
+    /* Legs */
+    .avatar .legs {
+      width: 34px;
+      height: 36px;
+      margin-top: -2px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .avatar .leg {
+      width: 14px;
+      height: 100%;
+      border-radius: 0 0 5px 5px;
+      border: 3px solid #111;
+      border-top: none;
+      background: #3d5a80;
+    }
+
+    .avatar .name-tag {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    .avatar.height-short { transform: scale(0.82); }
+    .avatar.height-average { transform: scale(1); }
+    .avatar.height-tall { transform: scale(1.14); }
+
+    /* Board & game UI */
+    .board-container {
+      width: 100%;
+      max-width: 480px;
+      overflow-x: auto;
+      padding: 8px 2px 16px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .board { display: flex; gap: 5px; min-width: max-content; }
+    .space {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: linear-gradient(160deg, #3a2d58, #2a2040);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      position: relative;
+      flex-shrink: 0;
+      border: 1px solid #4a3a68;
+    }
+    .space.start { background: linear-gradient(160deg, #1a7a5a, #0f5c42); color: #fff; border-color: #2dd4a8; }
+    .space.finish { background: linear-gradient(160deg, #c41e3a, #8b1528); color: #fff; border-color: #ff5c7a; font-size: 1rem; }
+    .space.special { background: linear-gradient(160deg, #5c3d8a, #3d2a5c); color: #ffd6ff; border-color: #c44dff; }
+
+    .tokens {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      z-index: 5;
+    }
+    .token {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .players-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .player-card {
+      background: linear-gradient(180deg, #342448, #261a38);
+      border: 1px solid #4a3568;
+      border-radius: 12px;
+      padding: 8px 6px;
+      width: 86px;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+    .player-card.you { border: 2px solid var(--accent); }
+    .player-card .pos { color: var(--accent); font-weight: 800; margin-top: 2px; }
+    .player-card .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      margin: 0 auto 3px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .log {
+      background: #1a1028;
+      border: 1px solid #3a2a55;
+      border-radius: 12px;
+      padding: 10px 12px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 100px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .log div { margin-bottom: 4px; }
+
+    .turn-info {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .difficulty-btns, .npc-count { display: flex; gap: 8px; margin-bottom: 14px; }
+
+    #win-animation {
+      font-size: 3rem;
+      margin: 16px 0;
+      animation: bounce 1.2s ease infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* ===== MINI-GAME ===== */
+    .mg-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .mg-desc {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      max-width: 340px;
+    }
+    .power-bar-wrap {
+      width: 100%;
+      max-width: 320px;
+      height: 28px;
+      background: #1a1028;
+      border: 3px solid #111;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .power-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2dd4a8, #ffd166, #ff5c7a);
+      border-radius: 11px;
+      transition: none;
+    }
+    .power-target {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 62%;
+      width: 18%;
+      background: rgba(45, 212, 168, 0.35);
+      border-left: 2px solid #2dd4a8;
+      border-right: 2px solid #2dd4a8;
+    }
+    .mg-hold-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 22px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid #111;
+      background: linear-gradient(135deg, #ff6b9d, #c44dff);
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      margin-top: 8px;
+    }
+    .mg-hold-btn:active, .mg-hold-btn.holding {
+      transform: scale(0.96);
+      filter: brightness(1.1);
+    }
+    .mg-result {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 14px 0;
+      min-height: 28px;
+    }
+    .rank-list {
+      width: 100%;
+      max-width: 340px;
+      margin: 12px 0;
+    }
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #1a1028;
+      border: 1px solid #3a2a55;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .rank-item .place {
+      font-weight: 800;
+      color: var(--accent);
+      width: 36px;
+    }
+    .rank-item .dice-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen active">
+    <h1>💨 Sleepover Fart Party</h1>
+    <p class="subtitle">A chaotic 40-space race to the Golden Bean</p>
+    <div class="card" style="text-align:center;">
+      <p style="margin-bottom:16px; color:var(--muted);">Customize your girl, pick NPC friends, and race for the Golden Bean.</p>
+      <button class="btn btn-primary" onclick="showScreen('creator')">Start Customizing →</button>
+    </div>
+  </div>
+
+  <!-- CREATOR -->
+  <div id="screen-creator" class="screen">
+    <h2>Create Your Girl</h2>
+    <div class="card">
+      <div class="avatar-preview">
+        <div id="player-avatar" class="avatar height-average hair-bangs expr-smile">
+          <div class="head">
+            <div class="hair"></div>
+            <div class="glasses"></div>
+            <div class="face">
+              <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+              <div class="mouth"></div>
+            </div>
+          </div>
+          <div class="body-wrap">
+            <div class="body">
+              <div class="arm left"></div>
+              <div class="arm right"></div>
+            </div>
+            <div class="legs">
+              <div class="leg"></div>
+              <div class="leg"></div>
+            </div>
+          </div>
+          <div class="name-tag" id="preview-name">You</div>
+        </div>
+      </div>
+
+      <label>Name</label>
+      <input type="text" id="input-name" placeholder="Enter a name..." maxlength="12" oninput="updatePreview()" />
+
+      <label>Hair Colour</label>
+      <div class="color-row" id="hair-colors"></div>
+
+      <label>Hair Style</label>
+      <div class="option-row">
+        <button class="diff-btn selected" data-hair="bangs" onclick="setHairStyle('bangs')">Bangs</button>
+        <button class="diff-btn" data-hair="long" onclick="setHairStyle('long')">Long</button>
+        <button class="diff-btn" data-hair="short" onclick="setHairStyle('short')">Short</button>
+        <button class="diff-btn" data-hair="pigtails" onclick="setHairStyle('pigtails')">Pigtails</button>
+      </div>
+
+      <label>Skin Colour</label>
+      <div class="color-row" id="skin-colors"></div>
+
+      <label>Expression</label>
+      <div class="option-row">
+        <button class="diff-btn selected" data-expr="smile" onclick="setExpr('smile')">Smile</button>
+        <button class="diff-btn" data-expr="smirk" onclick="setExpr('smirk')">Smirk</button>
+        <button class="diff-btn" data-expr="open" onclick="setExpr('open')">Open</button>
+        <button class="diff-btn" data-expr="neutral" onclick="setExpr('neutral')">Neutral</button>
+      </div>
+
+      <label>Glasses</label>
+      <div class="option-row">
+        <button class="diff-btn" id="btn-glasses-off" onclick="setGlasses(false)">No</button>
+        <button class="diff-btn" id="btn-glasses-on" onclick="setGlasses(true)">Yes</button>
+      </div>
+
+      <label>Height</label>
+      <div class="option-row">
+        <button class="diff-btn" data-height="short" onclick="setHeight('short')">Short</button>
+        <button class="diff-btn selected" data-height="average" onclick="setHeight('average')">Average</button>
+        <button class="diff-btn" data-height="tall" onclick="setHeight('tall')">Tall</button>
+      </div>
+
+      <label>Shirt Colour</label>
+      <div class="color-row" id="shirt-colors"></div>
+
+      <label>Pants</label>
+      <div class="option-row">
+        <button class="diff-btn selected" id="btn-pants" onclick="setPants(true)">With Pants</button>
+        <button class="diff-btn" id="btn-nopants" onclick="setPants(false)">No Pants</button>
+      </div>
+      <div class="color-row" id="pants-colors"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="goToNpcSetup()">Next: Choose Opponents →</button>
+    <button class="btn btn-secondary" onclick="showScreen('title')">Back</button>
+  </div>
+
+  <!-- NPC SETUP -->
+  <div id="screen-npc" class="screen">
+    <h2>Choose Opponents</h2>
+    <div class="card">
+      <label>How many NPC girls?</label>
+      <div class="npc-count">
+        <button class="npc-btn" onclick="setNpcCount(1)">1</button>
+        <button class="npc-btn selected" onclick="setNpcCount(2)">2</button>
+        <button class="npc-btn" onclick="setNpcCount(3)">3</button>
+      </div>
+      <label>Difficulty</label>
+      <div class="difficulty-btns">
+        <button class="diff-btn" onclick="setDifficulty('easy')">Easy</button>
+        <button class="diff-btn selected" onclick="setDifficulty('medium')">Medium</button>
+        <button class="diff-btn" onclick="setDifficulty('hard')">Hard</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted);">NPCs use preset scores. They still have personalities (love / hate / annoyed / indifferent).</p>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">Start the Sleepover! 💨</button>
+    <button class="btn btn-secondary" onclick="showScreen('creator')">Back</button>
+  </div>
+
+  <!-- MINI-GAME -->
+  <div id="screen-minigame" class="screen">
+    <div class="mg-title">💨 Hold the Fart!</div>
+    <p class="mg-desc">Press and hold to charge. Release when the bar is in the green zone for the best score!</p>
+
+    <div class="power-bar-wrap">
+      <div class="power-target"></div>
+      <div class="power-bar" id="power-bar"></div>
+    </div>
+
+    <button class="mg-hold-btn" id="hold-btn">HOLD</button>
+
+    <div class="mg-result" id="mg-result"></div>
+
+    <div class="rank-list" id="rank-list" style="display:none;"></div>
+
+    <button class="btn btn-primary" id="btn-mg-continue" style="display:none;" onclick="afterMiniGame()">Continue to Board →</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <h2 style="margin-bottom:2px;">Race to the Golden Bean</h2>
+    <div class="turn-info" id="turn-info">Your turn</div>
+    <div class="players-row" id="players-row"></div>
+    <div class="board-container"><div class="board" id="board"></div></div>
+    <div class="log" id="log"></div>
+    <button class="btn btn-primary" id="btn-roll" onclick="playerRoll()">Roll Dice 🎲</button>
+    <button class="btn btn-secondary" id="btn-next" onclick="nextTurn()" style="display:none;">Next Turn →</button>
+  </div>
+
+  <!-- WIN -->
+  <div id="screen-win" class="screen">
+    <h1 id="win-title">You got the Golden Bean!</h1>
+    <div class="card" style="text-align:center;">
+      <p id="win-text" style="margin-bottom:12px; white-space:pre-line; line-height:1.5;"></p>
+      <div id="win-animation">💨✨💨</div>
+      <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+    </div>
+  </div>
+
+<script>
+  const hairColors = [
+    { name:"Black", hex:"#1a1a1a" }, { name:"Brown", hex:"#4a2c0b" },
+    { name:"Blonde", hex:"#e8c547" }, { name:"Red", hex:"#c0392b" },
+    { name:"Pink", hex:"#ff6b9d" }, { name:"Purple", hex:"#9b59b6" },
+    { name:"Blue", hex:"#3498db" }, { name:"White", hex:"#f0f0f0" }
+  ];
+  const skinColors = [
+    { name:"Fair", hex:"#f5c6a5" }, { name:"Light", hex:"#e0ac69" },
+    { name:"Medium", hex:"#c68642" }, { name:"Tan", hex:"#8d5524" },
+    { name:"Deep", hex:"#5c3317" }
+  ];
+  const shirtColors = [
+    { name:"Pink", hex:"#ff6b9d" }, { name:"Purple", hex:"#c44dff" },
+    { name:"Blue", hex:"#4cc9f0" }, { name:"Green", hex:"#2ec4b6" },
+    { name:"Yellow", hex:"#ffd166" }, { name:"Red", hex:"#e63946" },
+    { name:"White", hex:"#f8f9fa" }, { name:"Black", hex:"#212529" }
+  ];
+  const pantsColors = [
+    { name:"Blue", hex:"#3d5a80" }, { name:"Black", hex:"#212529" },
+    { name:"Pink", hex:"#ff85a1" }, { name:"Purple", hex:"#7b2cbf" },
+    { name:"Gray", hex:"#6c757d" }
+  ];
+
+  const npcPresets = [
+    { name:"Maddie", hair:"#e8c547", skin:"#f5c6a5", shirt:"#ff6b9d", pants:"#3d5a80", height:"average", hasPants:true, hairStyle:"bangs", expr:"smile", glasses:false, personality:"loves" },
+    { name:"Zoe", hair:"#1a1a1a", skin:"#c68642", shirt:"#4cc9f0", pants:"#212529", height:"short", hasPants:true, hairStyle:"long", expr:"smirk", glasses:false, personality:"hates" },
+    { name:"Kira", hair:"#9b59b6", skin:"#e0ac69", shirt:"#c44dff", pants:null, height:"tall", hasPants:false, hairStyle:"long", expr:"open", glasses:true, personality:"loves" },
+    { name:"Tessa", hair:"#c0392b", skin:"#8d5524", shirt:"#2ec4b6", pants:"#6c757d", height:"average", hasPants:true, hairStyle:"short", expr:"neutral", glasses:false, personality:"annoyed" },
+    { name:"Lila", hair:"#ff6b9d", skin:"#f5c6a5", shirt:"#ffd166", pants:"#7b2cbf", height:"short", hasPants:true, hairStyle:"pigtails", expr:"smile", glasses:false, personality:"indifferent" }
+  ];
+
+  const specialSpaces = {
+    5:{type:"boost",text:"+3",effect:3}, 9:{type:"back",text:"-2",effect:-2},
+    14:{type:"boost",text:"+2",effect:2}, 18:{type:"battle",text:"⚔️",effect:"battle"},
+    22:{type:"back",text:"-3",effect:-3}, 27:{type:"boost",text:"+4",effect:4},
+    31:{type:"swap",text:"🔄",effect:"swap"}, 35:{type:"back",text:"-1",effect:-1}
+  };
+
+  let player = {
+    name:"You", hair:"#1a1a1a", skin:"#f5c6a5", shirt:"#c44dff", pants:"#3d5a80",
+    height:"average", hasPants:true, hairStyle:"bangs", expr:"smile", glasses:false,
+    position:0, isPlayer:true, score:0, diceMin:1, diceMax:6
+  };
+
+  let npcs = [], npcCount = 2, difficulty = "medium", currentTurn = 0, gameOver = false, allPlayers = [];
+  let roundNumber = 0;
+  let powerInterval = null;
+  let powerValue = 0;
+  let isHolding = false;
+  let miniGameDone = false;
+
+  // Dice ranges by placement (1st = best)
+  const diceByPlace = [
+    { min: 3, max: 6, label: "Best dice (3–6)" },
+    { min: 2, max: 5, label: "Good dice (2–5)" },
+    { min: 1, max: 4, label: "Okay dice (1–4)" },
+    { min: 1, max: 3, label: "Worst dice (1–3)" }
+  ];
+
+  // NPC score ranges by difficulty (higher is better for the timing game)
+  const npcScoreRanges = {
+    easy:   { min: 30, max: 70 },
+    medium: { min: 45, max: 85 },
+    hard:   { min: 60, max: 95 }
+  };
+
+  function initColorPickers() {
+    createColorPicker("hair-colors", hairColors, "hair", player.hair);
+    createColorPicker("skin-colors", skinColors, "skin", player.skin);
+    createColorPicker("shirt-colors", shirtColors, "shirt", player.shirt);
+    createColorPicker("pants-colors", pantsColors, "pants", player.pants);
+  }
+
+  function createColorPicker(id, colors, type, selected) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    colors.forEach(c => {
+      const s = document.createElement("div");
+      s.className = "color-swatch" + (c.hex === selected ? " selected" : "");
+      s.style.background = c.hex;
+      s.onclick = () => {
+        player[type] = c.hex;
+        el.querySelectorAll(".color-swatch").forEach(x => x.classList.remove("selected"));
+        s.classList.add("selected");
+        updatePreview();
+      };
+      el.appendChild(s);
+    });
+  }
+
+  function setHairStyle(style) {
+    player.hairStyle = style;
+    document.querySelectorAll("[data-hair]").forEach(b => b.classList.toggle("selected", b.dataset.hair === style));
+    updatePreview();
+  }
+  function setExpr(e) {
+    player.expr = e;
+    document.querySelectorAll("[data-expr]").forEach(b => b.classList.toggle("selected", b.dataset.expr === e));
+    updatePreview();
+  }
+  function setGlasses(on) {
+    player.glasses = on;
+    document.getElementById("btn-glasses-on").classList.toggle("selected", on);
+    document.getElementById("btn-glasses-off").classList.toggle("selected", !on);
+    updatePreview();
+  }
+  function setHeight(h) {
+    player.height = h;
+    document.querySelectorAll("[data-height]").forEach(b => b.classList.toggle("selected", b.dataset.height === h));
+    updatePreview();
+  }
+  function setPants(has) {
+    player.hasPants = has;
+    document.getElementById("btn-pants").classList.toggle("selected", has);
+    document.getElementById("btn-nopants").classList.toggle("selected", !has);
+    document.getElementById("pants-colors").style.opacity = has ? "1" : "0.35";
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const name = document.getElementById("input-name").value.trim() || "You";
+    player.name = name;
+    document.getElementById("preview-name").textContent = name;
+
+    const av = document.getElementById("player-avatar");
+    av.className = `avatar height-${player.height} hair-${player.hairStyle} expr-${player.expr}` + (player.glasses ? " glasses-on" : "");
+
+    av.querySelector(".head").style.background = player.skin;
+    av.querySelector(".hair").style.background = player.hair;
+    av.querySelector(".body").style.background = player.shirt;
+
+    av.querySelectorAll(".arm").forEach(a => a.style.background = player.skin);
+
+    const legs = av.querySelector(".legs");
+    const legColor = player.hasPants ? player.pants : player.skin;
+    legs.innerHTML = `<div class="leg" style="background:${legColor}"></div><div class="leg" style="background:${legColor}"></div>`;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen-" + id).classList.add("active");
+  }
+  function goToNpcSetup() { updatePreview(); showScreen("npc"); }
+  function setNpcCount(n) {
+    npcCount = n;
+    document.querySelectorAll(".npc-btn").forEach((b,i) => b.classList.toggle("selected", i+1 === n));
+  }
+  function setDifficulty(d) {
+    difficulty = d;
+    document.querySelectorAll(".difficulty-btns .diff-btn").forEach(b => b.classList.toggle("selected", b.textContent.toLowerCase() === d));
+  }
+
+  function startGame() {
+    const shuffled = [...npcPresets].sort(() => Math.random() - 0.5);
+    npcs = shuffled.slice(0, npcCount).map(p => ({
+      ...p, position:0, isPlayer:false, score:0, diceMin:1, diceMax:6
+    }));
+    player.position = 0;
+    player.score = 0;
+    player.diceMin = 1;
+    player.diceMax = 6;
+    allPlayers = [player, ...npcs];
+    currentTurn = 0;
+    gameOver = false;
+    roundNumber = 0;
+    buildBoard();
+    renderPlayersRow();
+    log("The sleepover begins! First to space 40 gets the Golden Bean...");
+    startMiniGameRound();
+  }
+
+  function startMiniGameRound() {
+    roundNumber++;
+    miniGameDone = false;
+    powerValue = 0;
+    isHolding = false;
+    document.getElementById("power-bar").style.width = "0%";
+    document.getElementById("mg-result").textContent = "";
+    document.getElementById("rank-list").style.display = "none";
+    document.getElementById("rank-list").innerHTML = "";
+    document.getElementById("btn-mg-continue").style.display = "none";
+    document.getElementById("hold-btn").style.display = "block";
+    document.getElementById("hold-btn").textContent = "HOLD";
+    document.getElementById("hold-btn").disabled = false;
+    showScreen("minigame");
+    setupHoldButton();
+  }
+
+  function setupHoldButton() {
+    const btn = document.getElementById("hold-btn");
+    btn.onmousedown = startHold;
+    btn.onmouseup = endHold;
+    btn.onmouseleave = endHold;
+    btn.ontouchstart = (e) => { e.preventDefault(); startHold(); };
+    btn.ontouchend = (e) => { e.preventDefault(); endHold(); };
+  }
+
+  function startHold() {
+    if (miniGameDone || isHolding) return;
+    isHolding = true;
+    document.getElementById("hold-btn").classList.add("holding");
+    powerValue = 0;
+    powerInterval = setInterval(() => {
+      powerValue = Math.min(100, powerValue + 1.8);
+      document.getElementById("power-bar").style.width = powerValue + "%";
+      if (powerValue >= 100) endHold();
+    }, 16);
+  }
+
+  function endHold() {
+    if (!isHolding || miniGameDone) return;
+    isHolding = false;
+    document.getElementById("hold-btn").classList.remove("holding");
+    clearInterval(powerInterval);
+
+    // Score: green zone is roughly 62–80%
+    let score = 0;
+    if (powerValue >= 62 && powerValue <= 80) {
+      score = 100 - Math.abs(powerValue - 71) * 2; // peak at center
+      score = Math.max(70, Math.min(100, score));
+    } else if (powerValue > 80) {
+      score = Math.max(20, 70 - (powerValue - 80) * 2);
+    } else {
+      score = Math.max(10, powerValue * 0.9);
+    }
+    score = Math.round(score);
+    player.score = score;
+
+    document.getElementById("mg-result").textContent = `You scored ${score}!`;
+    document.getElementById("hold-btn").style.display = "none";
+    miniGameDone = true;
+
+    // Generate NPC scores
+    const range = npcScoreRanges[difficulty];
+    npcs.forEach(n => {
+      n.score = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+    });
+
+    // Rank everyone
+    const ranked = [...allPlayers].sort((a, b) => b.score - a.score);
+    ranked.forEach((p, i) => {
+      const place = Math.min(i, 3);
+      p.diceMin = diceByPlace[place].min;
+      p.diceMax = diceByPlace[place].max;
+      p.place = i + 1;
+    });
+
+    // Show rankings
+    setTimeout(() => {
+      const list = document.getElementById("rank-list");
+      list.style.display = "block";
+      list.innerHTML = ranked.map(p => `
+        <div class="rank-item">
+          <span class="place">#${p.place}</span>
+          <span>${p.name} (${p.score})</span>
+          <span class="dice-info">${diceByPlace[Math.min(p.place-1,3)].label}</span>
+        </div>
+      `).join("");
+      document.getElementById("btn-mg-continue").style.display = "block";
+    }, 600);
+  }
+
+  function afterMiniGame() {
+    currentTurn = 0;
+    // Sort so player goes first, then NPCs (or keep original order)
+    // Actually just start with player
+    const playerIdx = allPlayers.findIndex(p => p.isPlayer);
+    currentTurn = playerIdx;
+    buildBoard();
+    renderPlayersRow();
+    updateTurnInfo();
+    log(`Round ${roundNumber} — dice assigned from the mini-game!`);
+    showScreen("game");
+  }
+
+  function buildBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    for (let i = 0; i < 40; i++) {
+      const sp = document.createElement("div");
+      sp.className = "space";
+      sp.id = "space-" + i;
+      if (i === 0) { sp.classList.add("start"); sp.textContent = "Start"; }
+      else if (i === 39) { sp.classList.add("finish"); sp.textContent = "🏁"; }
+      else if (specialSpaces[i]) { sp.classList.add("special"); sp.textContent = specialSpaces[i].text; }
+      else sp.textContent = i + 1;
+      board.appendChild(sp);
+    }
+    updateTokens();
+  }
+
+  function renderPlayersRow() {
+    const row = document.getElementById("players-row");
+    row.innerHTML = "";
+    allPlayers.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "player-card" + (p.isPlayer ? " you" : "");
+      card.innerHTML = `<div class="mini-avatar" style="background:${p.shirt}"></div><div style="font-weight:700">${p.name}</div><div class="pos">Space ${p.position+1}</div>`;
+      row.appendChild(card);
+    });
+  }
+
+  function updateTokens() {
+    document.querySelectorAll(".tokens").forEach(t => t.remove());
+    const byPos = {};
+    allPlayers.forEach(p => {
+      if (!byPos[p.position]) byPos[p.position] = [];
+      byPos[p.position].push(p);
+    });
+    Object.keys(byPos).forEach(pos => {
+      const space = document.getElementById("space-" + pos);
+      if (!space) return;
+      const div = document.createElement("div");
+      div.className = "tokens";
+      byPos[pos].forEach(p => {
+        const t = document.createElement("div");
+        t.className = "token";
+        t.style.background = p.shirt;
+        t.title = p.name;
+        div.appendChild(t);
+      });
+      space.appendChild(div);
+    });
+  }
+
+  function log(msg) {
+    const el = document.getElementById("log");
+    const d = document.createElement("div");
+    d.textContent = msg;
+    el.prepend(d);
+  }
+
+  function updateTurnInfo() {
+    const p = allPlayers[currentTurn];
+    const diceLabel = `${p.diceMin}–${p.diceMax}`;
+    document.getElementById("turn-info").textContent = p.isPlayer
+      ? `Your turn! (dice ${diceLabel})`
+      : `${p.name}'s turn (dice ${diceLabel})`;
+    document.getElementById("btn-roll").style.display = p.isPlayer && !gameOver ? "block" : "none";
+    document.getElementById("btn-next").style.display = "none";
+  }
+
+  function playerRoll() {
+    if (gameOver || !allPlayers[currentTurn].isPlayer) return;
+    const p = allPlayers[currentTurn];
+    const roll = Math.floor(Math.random() * (p.diceMax - p.diceMin + 1)) + p.diceMin;
+    movePlayer(p, roll);
+  }
+
+  function movePlayer(p, roll) {
+    p.position = Math.min(39, p.position + roll);
+    log(`${p.name} rolled ${roll} → space ${p.position+1}`);
+
+    if (specialSpaces[p.position]) {
+      const sp = specialSpaces[p.position];
+      if (typeof sp.effect === "number") {
+        p.position = Math.max(0, Math.min(39, p.position + sp.effect));
+        log(`Special! ${p.name} ${sp.effect > 0 ? "boosted" : "sent back"} to ${p.position+1}`);
+      } else if (sp.effect === "battle") {
+        log(`⚔️ ${p.name} landed on a Fart Battle! (coming soon)`);
+      } else if (sp.effect === "swap") {
+        const others = allPlayers.filter(o => o !== p);
+        if (others.length) {
+          const t = others[Math.floor(Math.random()*others.length)];
+          const tmp = p.position; p.position = t.position; t.position = tmp;
+          log(`🔄 ${p.name} swapped with ${t.name}!`);
+        }
+      }
+    }
+
+    updateTokens();
+    renderPlayersRow();
+    if (p.position >= 39) { endGame(p); return; }
+
+    if (p.isPlayer) {
+      document.getElementById("btn-roll").style.display = "none";
+      document.getElementById("btn-next").style.display = "block";
+    } else {
+      setTimeout(nextTurn, 800);
+    }
+  }
+
+  function nextTurn() {
+    if (gameOver) return;
+    currentTurn = (currentTurn + 1) % allPlayers.length;
+
+    // After everyone has moved, start a new mini-game round
+    if (currentTurn === 0) {
+      // Check if anyone finished already handled in movePlayer
+      setTimeout(() => startMiniGameRound(), 400);
+      return;
+    }
+
+    updateTurnInfo();
+    const p = allPlayers[currentTurn];
+    if (!p.isPlayer) {
+      setTimeout(() => {
+        const roll = Math.floor(Math.random() * (p.diceMax - p.diceMin + 1)) + p.diceMin;
+        movePlayer(p, roll);
+      }, 600);
+    }
+  }
+
+  function endGame(winner) {
+    gameOver = true;
+    document.getElementById("btn-roll").style.display = "none";
+    document.getElementById("btn-next").style.display = "none";
+    const isYou = winner.isPlayer;
+    document.getElementById("win-title").textContent = isYou ? "You got the Golden Bean!" : `${winner.name} got the Golden Bean!`;
+
+    let text = "";
+    if (isYou) {
+      text = "You devour the Golden Bean. Power surges through you...\n\nYou unleash a legendary blast. Reactions:";
+      npcs.forEach(n => {
+        if (n.personality === "loves") text += `\n• ${n.name} is blushing and wants more.`;
+        else if (n.personality === "hates") text += `\n• ${n.name} is gagging and diving for the window.`;
+        else if (n.personality === "annoyed") text += `\n• ${n.name} looks deeply unimpressed.`;
+        else text += `\n• ${n.name} just shrugs and opens a window.`;
+      });
+    } else {
+      text = `${winner.name} claims the Golden Bean and fires a ridiculous victory fart at the group.`;
+    }
+    document.getElementById("win-text").textContent = text;
+    showScreen("win");
+  }
+
+  initColorPickers();
+  updatePreview();
+</script>
+</body>
+</html>
